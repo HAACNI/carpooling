@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Driver Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="sidebar">
+    <h2 class="logo">🚗 Carpool</h2>
+    <a href="home.html">Home</a>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="passenger.html">Find Ride</a>
+    <a href="driver.html">Offer Ride</a>
+    <a href="login.html">Login</a>
+    <a href="register.html">Register</a>
+</div>
+
+<div class="main-content">
+
+<div class="navbar">Driver Dashboard</div>
+
+<div class="container">
+    <h2>Create Ride</h2>
+    <form id="createRideForm">
+        <input type="text" id="source" placeholder="From" required>
+        <input type="text" id="destination" placeholder="To" required>
+
+        <label for="departureTime">Departure Time:</label>
+        <input type="datetime-local" id="departureTime" required>
+
+        <input type="number" id="availableSeats" placeholder="Available Seats" min="1" required>
+        <input type="number" id="costPerSeat" placeholder="Cost per seat (₹)" min="0.01" step="0.01" required>
+
+        <textarea id="description" placeholder="Ride description (optional)"></textarea>
+
+        <label for="rideType">Ride Type:</label>
+        <select id="rideType">
+            <option value="public">Public Ride</option>
+            <option value="women-only">Women-Only Ride</option>
+            <option value="trusted-circle">Trusted Circle</option>
+        </select>
+
+        <label for="isWomensOnly">
+            <input type="checkbox" id="isWomensOnly">
+            Women only (ensure only female passengers can book)
+        </label>
+
+        <button type="submit">Create Ride</button>
+        <p id="message" style="text-align: center; margin-top: 10px;"></p>
+    </form>
+
+    <h3 style="margin-top: 40px;">My Rides</h3>
+    <div id="myRidesList"></div>
+</div>
+</div>
+
+<script src="api.js"></script>
+<script>
+// Check authentication
+requireAuth();
+
+// Load driver's rides
+async function loadMyRides() {
+    try {
+        const result = await getMyRides();
+        const ridesList = document.getElementById('myRidesList');
+
+        if (result.rides.length === 0) {
+            ridesList.innerHTML = '<p>No rides created yet</p>';
+            return;
+        }
+
+        ridesList.innerHTML = result.rides.map(ride => `
+            <div style="border: 1px solid #ccc; padding: 10px; margin: 10px 0; border-radius: 5px;">
+                <strong>${ride.source} → ${ride.destination}</strong><br>
+                Time: ${new Date(ride.departure_time).toLocaleString()}<br>
+                ${ride.is_women_only ? '👩 Women-Only Ride<br>' : ''}
+                Available: ${ride.available_seats} seats | Booked: ${ride.confirmed_seats || 0} seats<br>
+                Cost: ₹${ride.cost_per_seat}/seat | Total: ₹${(ride.available_seats * ride.cost_per_seat).toFixed(2)}<br>
+                Status: ${ride.status}<br>
+                <small>Passengers: ${ride.total_passengers || 0}</small>
+            </div>
+        `).join('');
+    } catch (error) {
+        console.error('Error loading rides:', error);
+    }
+}
+
+// Create ride form submission
+document.getElementById('createRideForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const messageEl = document.getElementById('message');
+
+    try {
+        const source = document.getElementById('source').value;
+        const destination = document.getElementById('destination').value;
+        const departureTime = document.getElementById('departureTime').value;
+        const availableSeats = parseInt(document.getElementById('availableSeats').value);
+        const costPerSeat = parseFloat(document.getElementById('costPerSeat').value);
+        const description = document.getElementById('description').value;
+        const rideType = document.getElementById('rideType').value;
+        const isWomensOnly = document.getElementById('isWomensOnly').checked;
+
+        messageEl.textContent = 'Creating ride...';
+        messageEl.style.color = 'blue';
+
+        const result = await createRide(
+            source,
+            destination,
+            departureTime,
+            availableSeats,
+            costPerSeat,
+            isWomensOnly,
+            rideType,
+            description
+        );
+
+        messageEl.textContent = 'Ride created successfully!';
+        messageEl.style.color = 'green';
+
+        document.getElementById('createRideForm').reset();
+
+        setTimeout(() => {
+            loadMyRides();
+        }, 1000);
+    } catch (error) {
+        messageEl.textContent = error.message;
+        messageEl.style.color = 'red';
+    }
+});
+
+// Load rides on page load
+loadMyRides();
+
+// Refresh rides every 30 seconds
+setInterval(loadMyRides, 30000);
+</script>
+</body>
+</html>

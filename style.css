@@ -1,0 +1,173 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
+
+/* Sidebar */
+.sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 220px;
+    height: 100vh;
+    background: linear-gradient(180deg, #6366f1, #8b5cf6);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+}
+
+.logo {
+    color: white;
+    margin-bottom: 30px;
+    font-size: 20px;
+}
+
+.sidebar a {
+    color: white;
+    text-decoration: none;
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    font-size: 14px;
+    transition: 0.2s;
+}
+
+.sidebar a:hover {
+    background: rgba(255,255,255,0.15);
+}
+
+/* Main content area */
+.main-content {
+    margin-left: 220px;
+    padding: 30px;
+}
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Inter', sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #e9eafe, #f5f7ff);
+    color: #1f2937;
+}
+
+/* Top Bar */
+.navbar {
+    width: 100%;
+    padding: 16px;
+    text-align: center;
+    font-weight: 600;
+    font-size: 18px;
+    background: transparent;
+}
+
+.hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    max-width: 1200px;
+    margin: 100px auto 40px;
+    padding: 0 20px;
+    gap: 40px;
+}
+.hero-content {
+    flex: 1;
+}
+
+.hero-content h1 {
+    font-size: 36px;
+    font-weight: 600;
+    margin-bottom: 20px;
+}
+
+.hero-content p {
+    font-size: 16px;
+    margin-bottom: 20px;
+    color: #4b5563;
+}
+.hero-image {
+    flex: 1;
+    text-align: center;
+}
+
+.hero-image img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 20px;
+}
+
+
+/* Main Card */
+.container {
+    max-width: 360px;
+    margin: 30px auto;
+    background: #ffffff;
+    padding: 24px;
+    border-radius: 20px;
+    box-shadow: 0 15px 40px rgba(99, 102, 241, 0.15);
+}
+
+/* Headings */
+h2 {
+    font-size: 20px;
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+
+/* Text */
+p {
+    font-size: 14px;
+    color: #6b7280;
+    margin-bottom: 20px;
+}
+
+/* Inputs */
+input, select {
+    width: 100%;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+    border-radius: 12px;
+    border: 1px solid #e5e7eb;
+    background: #f9fafb;
+    font-size: 14px;
+}
+
+input:focus, select:focus {
+    outline: none;
+    border-color: #6366f1;
+    background: #ffffff;
+}
+
+/* Buttons */
+button {
+    width: 100%;
+    padding: 12px;
+    border-radius: 14px;
+    border: none;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    color: white;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    margin-top: 6px;
+}
+
+button:hover {
+    opacity: 0.95;
+}
+
+/* Cards (rides etc.) */
+.card {
+    background: linear-gradient(135deg, #eef2ff, #f8fafc);
+    border-radius: 16px;
+    padding: 16px;
+    margin-top: 16px;
+    font-size: 14px;
+    box-shadow: inset 0 0 0 1px #e5e7eb;
+}
+
+/* Links styled as buttons spacing */
+a {
+    text-decoration: none;
+}
+

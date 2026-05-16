@@ -1,0 +1,136 @@
+====================================================
+           CARPOOLING APP PSEUDOCODE
+====================================================
+
+// --- DATABASE SCHEMA ASSUMPTIONS (db.js & MySQL) ---
+Table USERS:
+    id, full_name, email, password, gender, role (admin/user), is_women_only_preference
+Table RIDES:
+    id, driver_id, driver_name, source, destination, departure_time, available_seats, cost_per_seat, is_women_only, ride_type, status
+Table BOOKINGS:
+    id, ride_id, passenger_id, seats, total_cost
+Table MESSAGES:
+    id, ride_id, sender_id, sender_name, message, timestamp
+
+// --- BACKEND SERVER MODULE (server.js) ---
+
+Initialize Server (Express):
+    Enable CORS and JSON parsing
+    Connect to MySQL database (via db.js)
+
+Authentication Middlewares:
+    function authenticateUser:
+        Read "Authorization" token from request headers
+        If token is valid (Base64 decode in this mock):
+            Set current user in request
+            Proceed to next function
+        Else:
+            Return 401 Unauthorized
+            
+    function authenticateAdmin:
+        Call authenticateUser
+        If user.role is 'admin':
+            Proceed to next function
+        Else:
+            Return 403 Forbidden
+
+API Endpoints:
+
+    POST /api/register (fullName, email, password, gender, role):
+        Check if email already exists
+        If yes, return error
+        Insert new user into USERS table
+        Generate and return auth token
+
+    POST /api/login (email, password):
+        Find user in USERS table matching email and password
+        If found:
+            Generate and return auth token
+        Else:
+            Return invalid credentials error
+
+    GET /api/user/profile (Auth Required):
+        Get user details from USERS table using current user ID
+        Count rides created by user (driver)
+        Count rides booked by user (passenger)
+        Return user details + counts
+
+    PUT /api/user/profile (Auth Required):
+        Update full_name, gender, preferences in USERS table for current user
+        Return success message
+
+    POST /api/rides (Auth Required) - Create Ride:
+        Insert new ride into RIDES table with user.id as driver_id
+        Return new ride ID
+
+    GET /api/rides/search (Auth Required) - Passenger Search:
+        Read search parameters (source, destination, date, womenOnly limit)
+        Query RIDES table where status is "Open" and available seats > 0
+        Filter by search parameters and ensure gender rules (Women Only)
+        Map rides with boolean "has_booked_cur_user" if user already booked it
+        Return filtered rides
+
+    POST /api/rides/:id/book (Auth Required) - Book Ride:
+        Find ride by ID
+        Check if ride has enough available seats
+        Check women's only requirement against user gender
+        Subtract requested seats from ride's available seats
+        Update ride status to 'Full' if seats reach 0
+        Insert record into BOOKINGS table
+        Return booking ID and cost
+
+    GET /api/user/rides-overview (Auth Required):
+        Fetch RIDES where user is driver
+        Fetch RIDES joined with BOOKINGS where user is passenger
+        Return both lists
+
+    POST & GET /api/rides/:id/messages (Auth Required) - Chat system:
+        Save new message to MESSAGES table for a specific ride
+        Fetch all messages for a specific ride
+
+    Admin Endpoints (Admin Auth Required):
+        GET/DELETE /api/admin/users
+        GET/DELETE /api/admin/rides
+        GET/DELETE /api/admin/bookings
+        (Perform respective CRUD operations on the tables)
+
+
+// --- FRONTEND MODULE (HTML/JS files like api.js, driver.html, etc.) ---
+
+On Application Load:
+    Check localStorage for auth token
+    If token exists, user is logged in
+    Else, redirect to login.html
+
+Login/Register Pages:
+    Capture form inputs
+    Call API POST /api/login or /api/register
+    On success, save token to localStorage and redirect to dashboard
+
+Dashboard (dashboard.html):
+    Call API GET /api/user/profile
+    Display user info and statistics
+    Provide links to "Offer Ride" (Driver) or "Find Ride" (Passenger)
+
+Find Ride / Passenger View (passenger.html):
+    Display search form (Source, Destination, Date)
+    On submit, call API GET /api/rides/search with query params
+    Display resulting rides in a list
+    On click "Book", call API POST /api/rides/:id/book
+    Show success message
+
+Offer Ride / Driver View (driver.html):
+    Display form to create route (Source, Destination, Seats, Price)
+    On submit, call API POST /api/rides
+    Show success message
+
+Chats (chats.html):
+    Fetch ride details and past messages from API
+    Display chat history
+    Provide input box
+    On submit, call API POST to add message and reload chat
+
+Admin Dashboard (admin.html):
+    Call Admin APIs to fetch lists of Users, Rides, Bookings
+    Display lists in tables
+    Provide 'Delete' buttons calling Admin DELETE APIs for respective records

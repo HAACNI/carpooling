@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="sidebar">
+    <h2 class="logo">🚗 Carpool</h2>
+    <a href="home.html">Home</a>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="passenger.html">Find Ride</a>
+    <a href="driver.html">Offer Ride</a>
+    <a href="login.html">Login</a>
+    <a href="register.html">Register</a>
+</div>
+
+<div class="main-content">
+<div class="navbar">Login</div>
+
+<div class="container">
+    <h2>User Login</h2>
+    <form id="loginForm">
+        <input type="email" id="email" placeholder="Email" required>
+        <input type="password" id="password" placeholder="Password" required>
+        <button type="submit">Login</button>
+        <p id="message" style="text-align: center; margin-top: 10px;"></p>
+    </form>
+
+    <p style="margin-top: 20px;">Don't have an account? <a href="register.html">Register here</a></p>
+</div>
+</div>
+
+<script src="api.js"></script>
+<script>
+redirectIfLoggedIn();
+
+document.getElementById('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const messageEl = document.getElementById('message');
+
+    try {
+        const email = document.getElementById('email').value;
+        const password = document.getElementById('password').value;
+
+        messageEl.textContent = 'Logging in...';
+        messageEl.style.color = 'blue';
+
+        const result = await login(email, password);
+
+        messageEl.textContent = 'Login successful! Redirecting...';
+        messageEl.style.color = 'green';
+
+        setToken(result.token);
+        setTimeout(() => {
+            if (result.user.role === 'admin') {
+                window.location.href = 'admin.html';
+            } else {
+                window.location.href = 'dashboard.html';
+            }
+        }, 1500);
+    } catch (error) {
+        messageEl.textContent = error.message;
+        messageEl.style.color = 'red';
+    }
+});
+</script>
+</body>
+</html>

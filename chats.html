@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Messages - Carpool</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .chat-container {
+            display: flex;
+            height: calc(100vh - 120px);
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            overflow: hidden;
+            margin-top: 20px;
+        }
+        
+        .chat-sidebar {
+            width: 320px;
+            border-right: 1px solid #e5e7eb;
+            display: flex;
+            flex-direction: column;
+            background: #f9fafb;
+        }
+        
+        .chat-sidebar-header {
+            padding: 20px;
+            border-bottom: 1px solid #e5e7eb;
+            font-weight: 600;
+            font-size: 18px;
+        }
+        
+        .ride-list {
+            flex: 1;
+            overflow-y: auto;
+        }
+        
+        .ride-item {
+            padding: 16px 20px;
+            border-bottom: 1px solid #e5e7eb;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        .ride-item:hover {
+            background: #f3f4f6;
+        }
+        
+        .ride-item.active {
+            background: #e0e7ff;
+            border-left: 4px solid #6366f1;
+        }
+        
+        .ride-item-title {
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 4px;
+        }
+        
+        .ride-item-subtitle {
+            font-size: 13px;
+            color: #6b7280;
+        }
+        
+        .chat-main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: white;
+        }
+        
+        .chat-header {
+            padding: 20px;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            align-items: center;
+        }
+        
+        .chat-header h3 {
+            margin: 0;
+            font-size: 18px;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            background: #f8fafc;
+        }
+        
+        .message {
+            max-width: 70%;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .message.mine {
+            align-self: flex-end;
+            align-items: flex-end;
+        }
+        
+        .message.others {
+            align-self: flex-start;
+            align-items: flex-start;
+        }
+        
+        .message-sender {
+            font-size: 12px;
+            color: #6b7280;
+            margin-bottom: 4px;
+            margin-left: 12px;
+            margin-right: 12px;
+        }
+        
+        .message-bubble {
+            padding: 12px 16px;
+            border-radius: 18px;
+            font-size: 14px;
+            line-height: 1.4;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+        
+        .message.mine .message-bubble {
+            background: #6366f1;
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+        
+        .message.others .message-bubble {
+            background: white;
+            color: #1f2937;
+            border: 1px solid #e5e7eb;
+            border-bottom-left-radius: 4px;
+        }
+        
+        .message-time {
+            font-size: 11px;
+            color: #9ca3af;
+            margin-top: 4px;
+        }
+        
+        .message.mine .message-time { margin-right: 12px; }
+        .message.others .message-time { margin-left: 12px; }
+        
+        .chat-input-area {
+            padding: 20px;
+            border-top: 1px solid #e5e7eb;
+            display: flex;
+            gap: 12px;
+            background: white;
+        }
+        
+        .chat-input {
+            flex: 1;
+            padding: 14px 20px;
+            border: 1px solid #e5e7eb;
+            border-radius: 24px;
+            font-size: 14px;
+            background: #f9fafb;
+            outline: none;
+            transition: 0.2s;
+        }
+        
+        .chat-input:focus {
+            border-color: #6366f1;
+            background: white;
+        }
+        
+        .send-btn {
+            background: #6366f1;
+            color: white;
+            border: none;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 0;
+        }
+        
+        .send-btn:hover {
+            transform: scale(1.05);
+            background: #4f46e5;
+        }
+        
+        .send-btn svg {
+            width: 20px;
+            height: 20px;
+            fill: currentColor;
+            margin-left: -2px;
+        }
+        
+        .empty-state {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #9ca3af;
+        }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <h2 class="logo">🚗 Carpool</h2>
+    <!-- Sidebar rendered via JavaScript -->
+</div>
+
+<div class="main-content">
+    <div class="navbar">Messages</div>
+
+    <div class="chat-container">
+        <!-- Sidebar for active rides -->
+        <div class="chat-sidebar">
+            <div class="chat-sidebar-header">My Active Rides</div>
+            <div class="ride-list" id="rideList">
+                <div style="padding: 20px; text-align: center; color: #6b7280;">Loading groups...</div>
+            </div>
+        </div>
+
+        <!-- Main Chat Area -->
+        <div class="chat-main" id="chatMain">
+            <div class="empty-state">
+                <div style="font-size: 48px; margin-bottom: 16px;">💬</div>
+                <h3>Select a ride to start chatting</h3>
+                <p>Communicate directly with the driver and other passengers.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="api.js"></script>
+<script>
+requireAuth();
+let currentUser = null;
+let activeRideId = null;
+let ridesPollInterval = null;
+
+try {
+    currentUser = getCurrentUser();
+} catch {
+    window.location.href = 'login.html';
+}
+
+// Get ride ID from URL parameter if present
+const urlParams = new URLSearchParams(window.location.search);
+const initialRideId = urlParams.get('rideId');
+
+async function loadRideGroups() {
+    try {
+        const { drivingRides, bookedRides } = await getUserRidesOverview();
+        const allMyRides = [...drivingRides, ...bookedRides];
+        
+        // Remove duplicates if the user booked their own ride (rare but possible)
+        const uniqueRides = Array.from(new Map(allMyRides.map(r => [r.id, r])).values());
+        
+        uniqueRides.sort((a, b) => new Date(b.departure_time) - new Date(a.departure_time));
+        
+        const listContainer = document.getElementById('rideList');
+        
+        if (uniqueRides.length === 0) {
+            listContainer.innerHTML = '<div style="padding: 20px; text-align: center; color: #6b7280;">No active rides found.</div>';
+            return;
+        }
+
+        const renderItems = (rides) => {
+            return rides.map(r => {
+                const isDriver = r.driver_id === currentUser.id;
+                const badge = isDriver ? '<span style="background: #e0e7ff; color: #4f46e5; padding: 2px 6px; border-radius: 4px; font-size: 10px; font-weight: bold; margin-bottom: 4px; display: inline-block;">HOST</span>' : '';
+                return `
+                    <div class="ride-item ${activeRideId == r.id ? 'active' : ''}" onclick="selectRide(${r.id}, '${r.source.replace("'","\\'")}', '${r.destination.replace("'","\\'")}')" id="ride-tab-${r.id}">
+                        ${badge}
+                        <div class="ride-item-title">${r.source} &rarr; ${r.destination}</div>
+                        <div class="ride-item-subtitle">${new Date(r.departure_time).toLocaleDateString()} &middot; ${r.status}</div>
+                    </div>
+                `;
+            }).join('');
+        };
+        
+        let html = '';
+        if (drivingRides.length > 0) {
+            html += `<div style="padding: 10px 20px; font-size: 12px; font-weight: bold; color: #9ca3af; text-transform: uppercase;">Rides I'm Driving</div>`;
+            html += renderItems(drivingRides);
+        }
+        if (bookedRides.length > 0) {
+            html += `<div style="padding: 10px 20px; font-size: 12px; font-weight: bold; color: #9ca3af; text-transform: uppercase;">My Booked Rides</div>`;
+            html += renderItems(bookedRides);
+        }
+
+        listContainer.innerHTML = html;
+        
+        // If we came from the dashboard with a specific ID, select it automatically
+        if (initialRideId && !activeRideId && uniqueRides.some(r => r.id == initialRideId)) {
+            const r = uniqueRides.find(r => r.id == initialRideId);
+            selectRide(r.id, r.source, r.destination);
+        } else if (uniqueRides.length > 0 && !activeRideId) {
+            // Select first by default
+            selectRide(uniqueRides[0].id, uniqueRides[0].source, uniqueRides[0].destination);
+        }
+    } catch (e) {
+        console.error(e);
+    }
+}
+
+async function selectRide(rideId, source, destination) {
+    activeRideId = rideId;
+    
+    // Highlight sidebar
+    document.querySelectorAll('.ride-item').forEach(el => el.classList.remove('active'));
+    const tabItem = document.getElementById(`ride-tab-${rideId}`);
+    if (tabItem) tabItem.classList.add('active');
+    
+    // Render Chat UI
+    const chatMain = document.getElementById('chatMain');
+    chatMain.innerHTML = `
+        <div class="chat-header">
+            <h3>Group Chat: ${source} &rarr; ${destination}</h3>
+        </div>
+        <div class="chat-messages" id="messagesContainer">
+            <div style="text-align:center; color:#9ca3af; margin-top:20px;">Fetching messages...</div>
+        </div>
+        <div class="chat-input-area">
+            <input type="text" id="messageInput" class="chat-input" placeholder="Type a message to the group..." onkeypress="handleEnter(event)">
+            <button class="send-btn" onclick="sendMessage()">
+                <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+            </button>
+        </div>
+    `;
+    
+    await fetchMessages();
+    
+    // Auto-refresh chat every 3 seconds for active viewing
+    if (ridesPollInterval) clearInterval(ridesPollInterval);
+    ridesPollInterval = setInterval(() => {
+        if (activeRideId === rideId) fetchMessages(false);
+    }, 3000);
+}
+
+async function fetchMessages(scroll = true) {
+    if (!activeRideId) return;
+    try {
+        const { messages } = await getRideMessages(activeRideId);
+        const container = document.getElementById('messagesContainer');
+        if (!container) return;
+        
+        if (messages.length === 0) {
+            if (container.innerHTML.includes('Fetching')) {
+                container.innerHTML = `<div style="text-align:center; color:#9ca3af; margin-top:20px; font-size:13px;">No messages yet. Send a message to coordinate with your group!</div>`;
+            }
+            return;
+        }
+        
+        const html = messages.map(m => {
+            const isMine = m.sender_id === currentUser.id;
+            const time = new Date(m.timestamp).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            return `
+                <div class="message ${isMine ? 'mine' : 'others'}">
+                    ${!isMine ? `<div class="message-sender">${m.sender_name}</div>` : ''}
+                    <div class="message-bubble">${m.message}</div>
+                    <div class="message-time">${time}</div>
+                </div>
+            `;
+        }).join('');
+        
+        // Preserve scroll if not near bottom
+        const atBottom = container.scrollHeight - container.scrollTop <= container.clientHeight + 50;
+        
+        container.innerHTML = html;
+        
+        if (scroll || atBottom) {
+            container.scrollTop = container.scrollHeight;
+        }
+    } catch (e) {
+        console.error(e);
+    }
+}
+
+function handleEnter(e) {
+    if (e.key === 'Enter') {
+        sendMessage();
+    }
+}
+
+async function sendMessage() {
+    const input = document.getElementById('messageInput');
+    const text = input.value.trim();
+    if (!text || !activeRideId) return;
+    
+    input.value = '';
+    
+    try {
+        await sendRideMessage(activeRideId, text);
+        await fetchMessages(true);
+    } catch (e) {
+        console.error(e);
+        alert('Failed to send message.');
+    }
+}
+
+document.addEventListener('DOMContentLoaded', loadRideGroups);
+
+</script>
+</body>
+</html>

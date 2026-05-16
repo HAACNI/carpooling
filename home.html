@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carpooling Platform</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="sidebar">
+        <h2 class="logo">🚗 Carpool</h2>
+        <a href="home.html">Home</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="passenger.html">Find Ride</a>
+        <a href="driver.html">Offer Ride</a>
+        <a href="login.html">Login</a>
+        <a href="register.html">Register</a>
+    </div>
+
+    <div class="main-content">
+
+        <div class="navbar">Carpooling Platform</div>
+
+        <div class="hero">
+            <div class="hero-content">
+                <h1>Smarter Way to Travel</h1>
+                <p>
+                    A secure carpooling platform that connects drivers and passengers
+                    traveling on similar routes while promoting safety and sustainability.
+                </p>
+                <div class="buttons" id="heroButtons">
+                    <button onclick="location.href='login.html'">Login</button>
+                    <button onclick="location.href='register.html'">Register</button>
+                </div>
+            </div>
+            <div class="hero-image">
+                <img src="carimg.png" alt="Carpooling illustration">
+            </div>
+        </div>
+
+        <div class="features">
+            <div class="card">
+                🚗 Efficient Ride Sharing<br>
+                🔒 Women-Only & Trusted Circle Modes<br>
+                🌱 Reduced Cost & Pollution
+            </div>
+        </div>
+    </div>
+    
+    <script src="api.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            if (getToken()) {
+                const buttons = document.getElementById('heroButtons');
+                if (buttons) {
+                    buttons.innerHTML = '<button onclick="location.href=\'dashboard.html\'">Go to Dashboard</button>';
+                }
+            }
+        });
+    </script>
+</body>
+
+</html>

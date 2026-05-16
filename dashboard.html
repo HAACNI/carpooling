@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard - Carpool</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="sidebar">
+    <h2 class="logo">🚗 Carpool</h2>
+    <a href="home.html">Home</a>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="passenger.html">Find Ride</a>
+    <a href="driver.html">Offer Ride</a>
+    <a href="login.html">Login</a>
+    <a href="register.html">Register</a>
+</div>
+
+<div class="main-content">
+<div class="navbar">Carpool Dashboard <span style="float: right;"><button onclick="logout()" style="background-color: #f44336; color: white; padding: 8px 15px; border: none; border-radius: 4px; cursor: pointer;">Logout</button></span></div>
+
+<div class="container">
+    <h2>Welcome, <span id="userName">User</span>!</h2>
+
+    <div id="profileCard" style="border: 1px solid #ddd; padding: 20px; margin: 20px 0; border-radius: 5px; background-color: #f9f9f9;">
+        <h3>Your Profile</h3>
+        <p><strong>Email:</strong> <span id="userEmail">-</span></p>
+        <p><strong>Gender:</strong> <span id="userGender">-</span></p>
+        <p><strong>Role:</strong> <span id="userRole">-</span></p>
+        <p><strong>Rating:</strong> ⭐ <span id="userRating">0</span>/5 (<span id="totalRatings">0</span> ratings)</p>
+        <p><strong>Women-Only Preference:</strong> <span id="womensOnlyPref">No</span></p>
+        <p><strong>Verified:</strong> <span id="verified">No</span></p>
+    </div>
+
+    <h3>Quick Actions</h3>
+    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <button onclick="location.href='passenger.html'" style="background-color: #2196F3; color: white; padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer;">
+            Find a Ride
+        </button>
+        <button onclick="location.href='driver.html'" style="background-color: #4CAF50; color: white; padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer;">
+            Offer a Ride
+        </button>
+        <button onclick="editProfile()" style="background-color: #FF9800; color: white; padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer;">
+            Edit Profile
+        </button>
+    </div>
+
+    <div id="editProfileForm" style="display: none; margin-top: 20px; border: 1px solid #ddd; padding: 20px; border-radius: 5px;">
+        <h3>Edit Profile</h3>
+        <form id="profileForm">
+            <input type="text" id="editFullName" placeholder="Full Name" required>
+
+            <label for="editGender">Gender:</label>
+            <select id="editGender">
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+                <option value="other">Other</option>
+                <option value="prefer-not-to-say">Prefer not to say</option>
+            </select>
+
+            <label for="editWomensOnly">
+                <input type="checkbox" id="editWomensOnly">
+                I prefer women-only rides/drivers
+            </label>
+
+            <button type="submit">Save Changes</button>
+            <button type="button" onclick="cancelEdit()">Cancel</button>
+            <p id="profileMessage" style="text-align: center; margin-top: 10px;"></p>
+        </form>
+    </div>
+
+    <h3 style="margin-top: 40px;">My Upcoming Trips</h3>
+    <div id="tripsArea" style="margin-top: 20px;">
+        <div id="drivingRidesSection" style="margin-bottom: 20px;">
+            <h4>Rides I'm Driving</h4>
+            <div id="drivingList">Loading...</div>
+        </div>
+        <div id="bookedRidesSection">
+            <h4>My Booked Rides</h4>
+            <div id="bookedList">Loading...</div>
+        </div>
+    </div>
+</div>
+</div>
+
+<script src="api.js"></script>
+<script>
+// Check authentication
+requireAuth();
+
+// Load user profile
+async function loadProfile() {
+    try {
+        const result = await getUserProfile();
+        const user = result.user;
+
+        document.getElementById('userName').textContent = user.full_name;
+        document.getElementById('userEmail').textContent = user.email;
+        document.getElementById('userGender').textContent = user.gender || '-';
+        document.getElementById('userRole').textContent = user.role;
+        document.getElementById('userRating').textContent = user.rating || '0';
+        document.getElementById('totalRatings').textContent = user.total_ratings || '0';
+        document.getElementById('womensOnlyPref').textContent = user.is_women_only_preference ? 'Yes' : 'No';
+        document.getElementById('verified').textContent = user.is_verified ? 'Yes' : 'No';
+
+        // Populate edit form
+        document.getElementById('editFullName').value = user.full_name;
+        document.getElementById('editGender').value = user.gender || '';
+        document.getElementById('editWomensOnly').checked = user.is_women_only_preference;
+
+        // Load upcoming trips
+        try {
+            const { drivingRides, bookedRides } = await getUserRidesOverview();
+            
+            const renderRides = (rides, containerId, isDriver) => {
+                const container = document.getElementById(containerId);
+                if (rides.length === 0) {
+                    container.innerHTML = '<p style="color: #666;">No active rides.</p>';
+                } else {
+                    container.innerHTML = rides.map(r => `
+                        <div style="border: 1px solid #e5e7eb; padding: 15px; border-radius: 8px; margin-bottom: 10px; background: white; display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <strong>${r.source} &rarr; ${r.destination}</strong><br>
+                                <small style="color: #6b7280;">Date: ${new Date(r.departure_time).toLocaleString()} | Status: ${r.status}</small>
+                            </div>
+                            <button onclick="location.href='chats.html?rideId=${r.id}'" style="background-color: #6366f1; color: white; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer;">
+                                Open Chat
+                            </button>
+                        </div>
+                    `).join('');
+                }
+            };
+            
+            renderRides(drivingRides, 'drivingList', true);
+            renderRides(bookedRides, 'bookedList', false);
+        } catch(e) { console.error('Error loading trips', e); }
+    } catch (error) {
+        console.error('Error loading profile:', error);
+        alert('Error loading profile: ' + error.message);
+    }
+}
+
+// Edit profile
+function editProfile() {
+    document.getElementById('editProfileForm').style.display = 'block';
+}
+
+// Cancel edit
+function cancelEdit() {
+    document.getElementById('editProfileForm').style.display = 'none';
+    document.getElementById('profileMessage').textContent = '';
+}
+
+// Save profile changes
+document.getElementById('profileForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const messageEl = document.getElementById('profileMessage');
+
+    try {
+        const fullName = document.getElementById('editFullName').value;
+        const gender = document.getElementById('editGender').value;
+        const womensOnlyPref = document.getElementById('editWomensOnly').checked;
+
+        messageEl.textContent = 'Updating profile...';
+        messageEl.style.color = 'blue';
+
+        await updateUserProfile(fullName, gender, womensOnlyPref);
+
+        messageEl.textContent = 'Profile updated successfully!';
+        messageEl.style.color = 'green';
+
+        setTimeout(() => {
+            cancelEdit();
+            loadProfile();
+        }, 1500);
+    } catch (error) {
+        messageEl.textContent = error.message;
+        messageEl.style.color = 'red';
+    }
+});
+
+// Load profile on page load
+loadProfile();
+</script>
+</body>
+</html>

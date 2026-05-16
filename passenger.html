@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Passenger Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="sidebar">
+    <h2 class="logo">🚗 Carpool</h2>
+    <a href="home.html">Home</a>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="passenger.html">Find Ride</a>
+    <a href="driver.html">Offer Ride</a>
+    <a href="login.html">Login</a>
+    <a href="register.html">Register</a>
+</div>
+
+<div class="main-content">
+<div class="navbar">Passenger Dashboard</div>
+
+<div class="container">
+    <h2>Search Rides</h2>
+
+    <form id="searchForm">
+        <input type="text" id="source" placeholder="From" required>
+        <input type="text" id="destination" placeholder="To" required>
+
+        <label for="departureDate">Departure Date:</label>
+        <input type="date" id="departureDate" required>
+
+        <label for="womensOnlyOnly">
+            <input type="checkbox" id="womensOnlyOnly">
+            Show only women-only rides
+        </label>
+
+        <label for="sortBy">Sort by:</label>
+        <select id="sortBy">
+            <option value="departure_time">Departure Time</option>
+            <option value="price">Price (Low to High)</option>
+            <option value="rating">Driver Rating</option>
+        </select>
+
+        <button type="submit">Search</button>
+        <p id="message" style="text-align: center; margin-top: 10px;"></p>
+    </form>
+
+    <h3 style="margin-top: 40px;">Available Rides</h3>
+    <div id="ridesList"></div>
+</div>
+</div>
+
+<script src="api.js"></script>
+<script>
+// Check authentication
+requireAuth();
+
+// Search rides
+async function handleSearchRides() {
+    const messageEl = document.getElementById('message');
+    const source = document.getElementById('source').value;
+    const destination = document.getElementById('destination').value;
+    const departureDate = document.getElementById('departureDate').value;
+    const womensOnlyOnly = document.getElementById('womensOnlyOnly').checked;
+    const sortBy = document.getElementById('sortBy').value;
+
+    try {
+        messageEl.textContent = 'Searching rides...';
+        messageEl.style.color = 'blue';
+
+        const result = await searchRides(source, destination, departureDate, womensOnlyOnly, sortBy);
+        const ridesList = document.getElementById('ridesList');
+
+        if (result.rides.length === 0) {
+            ridesList.innerHTML = '<p>No available rides found.</p>';
+            messageEl.textContent = '';
+            return;
+        }
+
+        ridesList.innerHTML = result.rides.map(ride => `
+            <div style="border: 1px solid #ccc; padding: 15px; margin: 10px 0; border-radius: 5px;">
+                <div style="display: flex; justify-content: space-between; align-items: start;">
+                    <div>
+                        <strong>${ride.source} → ${ride.destination}</strong><br>
+                        <small>Driver: ${ride.driver_name}</small><br>
+                        Time: ${new Date(ride.departure_time).toLocaleString()}<br>
+                        ${ride.is_women_only ? '<span style="color: red;">👩 Women-Only Ride</span><br>' : ''}
+                        Available Seats: ${ride.available_seats_now}<br>
+                        Cost: <strong>₹${ride.cost_per_seat}/seat</strong><br>
+                        Driver Rating: ⭐ ${ride.rating || 'N/A'}
+                        ${ride.description ? `<br><em>${ride.description}</em>` : ''}
+                    </div>
+                    <button ${ride.has_booked_cur_user ? 'disabled style="background-color: #9ca3af; color: white; padding: 10px 20px; border: none; border-radius: 4px; cursor: not-allowed;"' : `onclick="handleBookRide(${ride.id})" style="background-color: #4CAF50; color: white; padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer;"`}>
+                        ${ride.has_booked_cur_user ? 'Booked' : 'Book Now'}
+                    </button>
+                </div>
+            </div>
+        `).join('');
+
+        messageEl.textContent = '';
+    } catch (error) {
+        messageEl.textContent = error.message;
+        messageEl.style.color = 'red';
+    }
+}
+
+// Book a ride
+async function handleBookRide(rideId) {
+    const messageEl = document.getElementById('message');
+
+    try {
+        messageEl.textContent = 'Booking ride...';
+        messageEl.style.color = 'blue';
+
+        const result = await bookRide(rideId, 1);
+
+        messageEl.textContent = 'Ride booked successfully! Total cost: ₹' + result.booking.total_cost.toFixed(2);
+        messageEl.style.color = 'green';
+
+        setTimeout(() => {
+            handleSearchRides();
+        }, 1500);
+    } catch (error) {
+        messageEl.textContent = error.message;
+        messageEl.style.color = 'red';
+    }
+}
+
+// Search form submission
+document.getElementById('searchForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    handleSearchRides();
+});
+
+// Load all rides on page load
+handleSearchRides();
+</script>
+</body>
+</html>
